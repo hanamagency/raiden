@@ -6,8 +6,7 @@ window.RD_SP = {
   anhNho: 'anh/eco-967_nho.jpg',
 
   ban: [
-    { sku: 'ECO967-1LUOI', phanLoai: '1 lưỡi dao', goc: 2356000, gia: 1890000, con: true },
-    { sku: 'ECO967-2LUOI', phanLoai: '2 lưỡi dao', goc: 2502000, gia: 2010000, con: true }
+    { sku: 'ECO967-1LUOI', phanLoai: '1 lưỡi dao', goc: 2356000, gia: 1890000, con: true }
   ],
   sao: '4.9', danhGia: '909', daBan: '7k+',
 
@@ -48,16 +47,14 @@ window.RD_SP = {
     ['uyen****', 4, '', 'Ép cà rốt thì bã vẫn còn hơi lợn cợn một chút, mình phải lọc lại thêm lần nữa mới được ly nước mịn như ý nha 🥹'],
     ['99th****', 5, '', 'máy chưa sài nhưng đầy đủ phụ kiện, tháo lắp dễ dàng', ['99th']],
     ['x*****8', 5, '', 'E xài rồi máy ok ạ. Nhưng kiểu ép nhanh nó k kiệt bã được đâu ạ! Nhiều loại khác nên mua thêm máy ép chậm!'],
-    ['tran****', 5, '2 lưỡi dao', 'máy mạnh..ep dc nhiu nuoc…nen mua'],
     ['dong****', 5, '1 lưỡi dao', 'Máy xay ổn, nhưng tiếng ồn cũng to. Dùng cho gia đình xay nhiều tiện nha'],
     ['truo****', 5, '', 'Máy sài khá êm'],
     ['khan****', 5, '', 'Ép cóc nhanh và ngon.'],
-    ['5emf****', 5, '', 'Máy ổn ép nhanh tiện lợi'],
-    ['b90b****', 5, '2 lưỡi dao', 'tiện cho mỗi lần vệ sinh lưỡi dao\ndúng sản phẩm mình muốn\nNên mua']
+    ['5emf****', 5, '', 'Máy ổn ép nhanh tiện lợi']
   ],
   anhBinhLuan: 'anh/eco-967_dg_',
 
   // Popup: người mua thật, đã che tên. Nối Sheet thì lấy theo tab KHACH_DA_MUA
-  daMua: ['nhun****', 'rosy****', 'duon****', 'kimm****', 'p*****u', 'pham****', 'nail****', 'thtn****', 'b90b****', 'tran****', '63ha****', 'truo****', 'khan****', 'toan****', 'm*****7', '99th****', 'vung****', 'huyb****']
+  daMua: ['nhun****', 'rosy****', 'duon****', 'kimm****', 'p*****u', 'pham****', 'nail****', 'thtn****', '63ha****', 'khan****', 'm*****7', '99th****', 'vung****', 'huyb****']
     .map(ten => ({ ten }))
 };

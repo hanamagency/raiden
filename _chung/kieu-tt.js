@@ -67,7 +67,7 @@
     let k = 0; phan.forEach((p, i) => { if (p.getBoundingClientRect().top <= moc) k = i; });
     if (y + innerHeight >= document.documentElement.scrollHeight - 4) k = the.length - 1;
     the.forEach((a, i) => { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    dau.classList.toggle('co-the', y > innerWidth * 0.55);
+    dau.classList.toggle('co-the', y > $('#album').offsetWidth * 0.55);
     $('#len-dau').hidden = y < 900;
   };
   addEventListener('scroll', () => { if (!cho) { cho = true; requestAnimationFrame(theoCuon); } }, { passive: true });

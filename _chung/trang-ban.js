@@ -126,21 +126,34 @@
   /* ===== Album ===== */
   const album = $('#album'), soAnh = S.album.length;
   album.insertAdjacentHTML('beforeend', S.album.slice(1).map(([a, m], i) => `<button type="button" data-anh="${i + 1}"><img src="${a}" width="800" height="800" loading="lazy" alt="${esc(m)}"></button>`).join(''));
-  if ($('#nho')) $('#nho').innerHTML = S.album.map(([a, m], i) => `<button type="button" data-toi="${i}" aria-label="Xem ảnh ${i + 1}: ${esc(m)}"><img src="${a}" loading="lazy" alt=""></button>`).join('');
   const viTri = () => Math.round(album.scrollLeft / (album.clientWidth || 1));
   const toiAnh = i => album.scrollTo({ left: ((i + soAnh) % soAnh) * album.clientWidth, behavior: 'smooth' });
-  const demAnh = () => {
-    const i = viTri(); $('#dem').textContent = `${i + 1}/${soAnh}`;
-    if ($('#nho')) [...$('#nho').children].forEach((e, k) => e.setAttribute('aria-current', k === i));
-  };
+  const demAnh = () => { $('#dem').textContent = `${viTri() + 1}/${soAnh}`; };
   album.addEventListener('scroll', () => requestAnimationFrame(demAnh), { passive: true });
   demAnh();
   document.addEventListener('click', e => {
     const g = k => { const x = e.target.closest(`[data-${k}]`); return x ? +x.dataset[k] : null; };
     if (g('lat') !== null) toiAnh(viTri() + g('lat'));
-    if (g('toi') !== null) toiAnh(g('toi'));
     if (g('anh') !== null) xemAnh(S.album, g('anh'));
     if (g('video') !== null) xemVideo(g('video'));
+  });
+
+  // Máy tính: giữ chuột kéo ngang để lướt ảnh, video như vuốt trên điện thoại
+  $$('.truot, .clip, .uu-dai > span').forEach(o => {
+    let x = null, goc = 0, keo = false;
+    o.addEventListener('mousedown', e => { if (!e.button) { x = e.clientX; goc = o.scrollLeft; keo = false; } });
+    o.addEventListener('dragstart', e => e.preventDefault());
+    addEventListener('mousemove', e => {
+      if (x === null || (!keo && Math.abs(e.clientX - x) < 6)) return;
+      keo = true; o.style.scrollSnapType = 'none'; o.scrollLeft = goc + x - e.clientX;
+    });
+    addEventListener('mouseup', e => {
+      if (x === null) return;
+      const d = e.clientX - x; x = null; if (!keo) return;
+      if (o === album) { const i = Math.round(goc / album.clientWidth) + (d < -40 ? 1 : d > 40 ? -1 : 0); toiAnh(Math.min(soAnh - 1, Math.max(0, i))); }
+      setTimeout(() => { keo = false; }); setTimeout(() => { if (x === null) o.style.scrollSnapType = ''; }, 600);
+    });
+    o.addEventListener('click', e => { if (keo) { e.preventDefault(); e.stopPropagation(); } }, true); // kéo xong không tính là bấm mở ảnh
   });
 
   /* ===== Xem ảnh, video toàn màn hình ===== */
@@ -285,7 +298,7 @@
     // Điện thoại: đưa ô này lên trên, bàn phím mở ra không che danh sách gợi ý
     const cuon = phieu && phieu.querySelector('.cuon');
     if (cuon) setTimeout(() => cuon.scrollBy({ top: $('#o-tim').getBoundingClientRect().top - cuon.getBoundingClientRect().top, behavior: 'smooth' }), 250);
-    else if (innerWidth < 960) setTimeout(() => scrollBy({ top: $('#o-tim').getBoundingClientRect().top - 62, behavior: 'smooth' }), 250);
+    else setTimeout(() => scrollBy({ top: $('#o-tim').getBoundingClientRect().top - 62, behavior: 'smooth' }), 250);
     taiPX().then(() => { if (!st.noi) veDS(); }, khongTaiDuoc);
   });
   oP.addEventListener('input', () => {
@@ -354,7 +367,8 @@
   const form = $('#dat-hang'), oChu = e => e && e.matches && e.matches('#dat-hang input:not([type=checkbox])');
   const batDau = () => { if (st.batDau || KENH) return; st.batDau = true; RD.bao('begin_checkout', { ecommerce: RD.hang(S, banGA(), st.sl) }); };
   form.addEventListener('input', () => { batDau(); luuNhap(); });
-  form.addEventListener('focusin', e => { if (oChu(e.target)) { document.body.classList.add('dang-go'); taiPX().catch(() => {}); } });
+  const banPhimAo = matchMedia('(pointer:coarse)').matches; // máy có bàn phím rời thì không cần ẩn nút khi đang gõ
+  form.addEventListener('focusin', e => { if (oChu(e.target)) { if (banPhimAo) document.body.classList.add('dang-go'); taiPX().catch(() => {}); } });
   form.addEventListener('focusout', () => setTimeout(() => { if (!oChu(document.activeElement)) document.body.classList.remove('dang-go'); }, 60));
 
   /* ===== Hộp hỏi lại ===== */
@@ -474,7 +488,6 @@
     batDau(); taiPX().catch(() => {});
     if (phieu) return mo(phieu);
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (innerWidth >= 960) o('ten').focus({ preventScroll: true });
   }
   document.addEventListener('click', e => {
     const m = e.target.closest('[data-mua]'); if (!m) return;
@@ -482,10 +495,7 @@
     else if (m.id === 'mua-duoi' && st.thayForm) datHang();
     else toiForm();
   });
-  if (!phieu) new IntersectionObserver(([x]) => { if (x.isIntersecting !== st.thayForm) { st.thayForm = x.isIntersecting; veThanh(); if (st.thayForm && innerWidth < 960) $('#vua-mua').hidden = true; } }, { rootMargin: '-25% 0px -35% 0px' }).observe(form);
-  // Máy tính: form dài hơn màn hình thì vẫn cuộn tới được nút Đặt hàng
-  const ghim = () => { form.style.top = innerWidth < 960 ? '' : Math.min(86, innerHeight - form.offsetHeight - 14) + 'px'; };
-  if (!phieu) { new ResizeObserver(ghim).observe(form); addEventListener('resize', ghim); }
+  if (!phieu) new IntersectionObserver(([x]) => { if (x.isIntersecting !== st.thayForm) { st.thayForm = x.isIntersecting; veThanh(); if (st.thayForm) $('#vua-mua').hidden = true; } }, { rootMargin: '-25% 0px -35% 0px' }).observe(form);
 
   /* ===== Popup người đã mua ===== */
   function chayPopup() {
@@ -495,7 +505,7 @@
     p.querySelector('button').onclick = () => { p.hidden = true; tat = true; };
     const hienLen = () => {
       if (tat || i >= ds.length) return;
-      if (document.querySelector('dialog[open]') || document.body.classList.contains('dang-go') || document.hidden || (st.thayForm && innerWidth < 960)) return void setTimeout(hienLen, 5000);
+      if (document.querySelector('dialog[open]') || document.body.classList.contains('dang-go') || document.hidden || st.thayForm) return void setTimeout(hienLen, 5000);
       const k = ds[i++], n = k.ngay ? Math.round((Date.parse(RD.vn().ngay) - Date.parse(k.ngay)) / 864e5) : -1, moi = n >= 0 && n <= 7;
       if (i === 1) nho.ghi('popup', k.ten);
       p.querySelector('p').innerHTML = `<b>${esc(k.ten)}</b> ${moi ? 'đã đặt' : 'đã mua'} <br>${esc(S.tenNgan)}${moi ? `<small>${n === 0 ? 'Hôm nay' : n === 1 ? 'Hôm qua' : n + ' ngày trước'}</small>` : ''}`;
